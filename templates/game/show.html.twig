@@ -4,12 +4,16 @@
 
 {% block body %}
     <span class="badge muted">{{ game.competition ? game.competition.name : 'Match amical' }}</span>
-    <h1>{{ game.homeTeam.name }} vs {{ game.awayTeam.name }}</h1>
+    <h1>
+        <a href="{{ path('app_team_show', {id: game.homeTeam.id}) }}">{{ game.homeTeam.name }}</a>
+        vs
+        <a href="{{ path('app_team_show', {id: game.awayTeam.id}) }}">{{ game.awayTeam.name }}</a>
+    </h1>
     <p class="subtitle">{{ game.playedAt|date('d/m/Y à H:i') }}</p>
 
     <div class="card">
         <p class="score">{{ game|score }}</p>
-        <p><strong>Gymnase :</strong> <a href="{{ path('app_club_show', {id: game.homeTeam.club.id}) }}">{{ game.gym.name }}</a>, {{ game.gym.address }}, {{ game.gym.city }}</p>
+        <p><strong>Gymnase :</strong> {{ game.gym.name }}, {{ game.gym.address }}, {{ game.gym.city }}</p>
         {% if game.gym.lat and game.gym.lon %}
             <p><a href="https://www.openstreetmap.org/?mlat={{ game.gym.lat }}&mlon={{ game.gym.lon }}#map=16/{{ game.gym.lat }}/{{ game.gym.lon }}" target="_blank" rel="noopener">Voir l'itinéraire sur la carte →</a></p>
         {% endif %}

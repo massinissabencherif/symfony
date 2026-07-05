@@ -26,7 +26,11 @@
         {% for game in games %}
             <div class="card">
                 <span class="badge muted">{{ game.competition ? game.competition.name : 'Match amical' }}</span>
-                <h3 style="margin:.5rem 0 .2rem">{{ game.homeTeam.name }} vs {{ game.awayTeam.name }}</h3>
+                <h3 style="margin:.5rem 0 .2rem">
+                    <a href="{{ path('app_team_show', {id: game.homeTeam.id}) }}">{{ game.homeTeam.name }}</a>
+                    vs
+                    <a href="{{ path('app_team_show', {id: game.awayTeam.id}) }}">{{ game.awayTeam.name }}</a>
+                </h3>
                 <p class="subtitle" style="margin:.2rem 0">{{ game.playedAt|date('d/m/Y à H:i') }} — {{ game.gym.name }}, {{ game.gym.city }}</p>
                 <p>{{ game|score }} · {{ game.remainingSeats }} places restantes</p>
                 <a href="{{ path('app_game_show', {id: game.id}) }}" class="btn">Voir le match</a>
