@@ -32,7 +32,7 @@
     {% if game.remainingSeats > 0 %}
         <p style="margin-top:1.5rem">
             {% if is_granted('ROLE_USER') %}
-                <a href="{{ path('app_reservation_new') }}" class="btn">Réserver mes places</a>
+                <a href="{{ path('app_reservation_new', {game: game.id}) }}" class="btn">Réserver mes places</a>
             {% else %}
                 <a href="{{ path('app_login') }}" class="btn">Connectez-vous pour réserver</a>
             {% endif %}

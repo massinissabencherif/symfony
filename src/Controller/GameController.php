@@ -21,8 +21,12 @@ class GameController extends AbstractController
         TeamRepository $teamRepository,
         CompetitionRepository $competitionRepository,
     ): Response {
-        $teamId = $request->query->getInt('team') ?: null;
-        $competitionId = $request->query->getInt('competition') ?: null;
+        // ->getInt() plante sur une chaîne vide (cas du placeholder "Toutes les équipes" des
+        // filtres) : on lit la valeur brute et on ne la caste que si elle ressemble à un id.
+        $teamRaw = $request->query->get('team');
+        $competitionRaw = $request->query->get('competition');
+        $teamId = ctype_digit((string) $teamRaw) ? (int) $teamRaw : null;
+        $competitionId = ctype_digit((string) $competitionRaw) ? (int) $competitionRaw : null;
         $city = $request->query->get('city') ?: null;
 
         $team = $teamId ? $teamRepository->find($teamId) : null;

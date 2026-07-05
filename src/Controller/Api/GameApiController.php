@@ -21,8 +21,11 @@ class GameApiController extends AbstractController
         TeamRepository $teamRepository,
         CompetitionRepository $competitionRepository,
     ): JsonResponse {
-        $team = $request->query->has('team') ? $teamRepository->find($request->query->getInt('team')) : null;
-        $competition = $request->query->has('competition') ? $competitionRepository->find($request->query->getInt('competition')) : null;
+        // ->getInt() plante sur une chaîne vide ou non numérique : on valide avant de caster.
+        $teamRaw = $request->query->get('team');
+        $competitionRaw = $request->query->get('competition');
+        $team = ctype_digit((string) $teamRaw) ? $teamRepository->find((int) $teamRaw) : null;
+        $competition = ctype_digit((string) $competitionRaw) ? $competitionRepository->find((int) $competitionRaw) : null;
         $city = $request->query->get('city');
 
         $games = $gameRepository->findUpcomingWithDetails($team, $competition, $city);

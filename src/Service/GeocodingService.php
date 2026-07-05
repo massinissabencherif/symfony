@@ -3,8 +3,7 @@
 namespace App\Service;
 
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpClient\Exception\TransportException;
-use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
@@ -29,7 +28,9 @@ class GeocodingService
             $coords = $data['features'][0]['geometry']['coordinates'] ?? null;
 
             return $coords ? ['lat' => $coords[1], 'lon' => $coords[0]] : null;
-        } catch (TransportExceptionInterface|TransportException $e) {
+        } catch (ExceptionInterface $e) {
+            // Couvre les erreurs réseau ET les réponses HTTP 4xx/5xx (ExceptionInterface
+            // est l'interface commune à TransportException, ClientException, ServerException...).
             $this->logger->warning('Géocodage impossible pour "{address}"', ['address' => $address, 'exception' => $e]);
 
             return null; // ne jamais casser la page si l'API externe est indisponible
@@ -56,7 +57,9 @@ class GeocodingService
             $precipitation = $data['daily']['precipitation_probability_max'][0] ?? null;
 
             return null !== $tempMax ? ['tempMax' => (float) $tempMax, 'precipitationProbability' => (int) $precipitation] : null;
-        } catch (TransportExceptionInterface|TransportException $e) {
+        } catch (ExceptionInterface $e) {
+            // Ex. Open-Meteo renvoie 400 pour une date trop éloignée dans le futur
+            // (l'API forecast ne couvre qu'un horizon d'une quinzaine de jours).
             $this->logger->warning('Météo indisponible', ['exception' => $e]);
 
             return null;

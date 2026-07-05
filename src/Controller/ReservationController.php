@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Fan;
 use App\Entity\Reservation;
 use App\Form\ReservationType;
+use App\Repository\GameRepository;
 use App\Service\MailService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,9 +19,21 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class ReservationController extends AbstractController
 {
     #[Route('/nouvelle', name: 'app_reservation_new')]
-    public function new(Request $request, EntityManagerInterface $entityManager, MailService $mailService): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, MailService $mailService, GameRepository $gameRepository): Response
     {
         $reservation = new Reservation();
+
+        // Pré-sélectionne le match quand on arrive depuis "Réserver mes places" sur la page
+        // du match, pour que la liste des catégories de billets soit déjà à jour au chargement
+        // (sinon il faut changer de match puis revenir dessus pour déclencher le rechargement JS).
+        $gameId = $request->query->get('game');
+        if (null !== $gameId && ctype_digit((string) $gameId)) {
+            $preselectedGame = $gameRepository->find((int) $gameId);
+            if ($preselectedGame) {
+                $reservation->setGame($preselectedGame);
+            }
+        }
+
         $form = $this->createForm(ReservationType::class, $reservation);
         $form->handleRequest($request);
 
