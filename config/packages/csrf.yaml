@@ -1,0 +1,4 @@
+# Protection CSRF classique basée sur la session (compatible HTTP et HTTPS,
+# et avec WebTestCase pour les tests fonctionnels).
+framework:
+    csrf_protection: true

@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations — HoopSeat{% endblock %}
+
+{% block body %}
+    <h1>Mes réservations</h1>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Match</th>
+            <th>Date</th>
+            <th>Catégorie</th>
+            <th>Quantité</th>
+            <th>Statut</th>
+            <th>Référence</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for reservation in reservations %}
+            <tr>
+                <td><a href="{{ path('app_game_show', {id: reservation.game.id}) }}">{{ reservation.game.homeTeam.name }} vs {{ reservation.game.awayTeam.name }}</a></td>
+                <td>{{ reservation.game.playedAt|date('d/m/Y H:i') }}</td>
+                <td>{{ reservation.ticketCategory.label }}</td>
+                <td>{{ reservation.quantity }}</td>
+                <td>
+                    {% if reservation.status == 'confirmed' %}
+                        <span class="badge">Confirmée</span>
+                    {% else %}
+                        <span class="badge muted">Annulée</span>
+                    {% endif %}
+                </td>
+                <td>{{ reservation.reference }}</td>
+                <td>
+                    {% if reservation.status == 'confirmed' and is_granted('RESERVATION_CANCEL', reservation) %}
+                        <form method="post" action="{{ path('app_reservation_cancel', {id: reservation.id}) }}">
+                            <button type="submit" class="btn danger" style="padding:.3rem .7rem;font-size:.8rem;">Annuler</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7">Aucune réservation à venir. <a href="{{ path('app_game_index') }}">Réservez votre premier match →</a></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

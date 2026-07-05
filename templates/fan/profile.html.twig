@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte — HoopSeat{% endblock %}
+
+{% block body %}
+    <h1>Mon compte</h1>
+
+    <div class="card">
+        <p><strong>Nom :</strong> {{ app.user.fullName }}</p>
+        <p><strong>Email :</strong> {{ app.user.email }}</p>
+        <p><strong>Membre depuis :</strong> {{ app.user.createdAt|date('d/m/Y') }}</p>
+    </div>
+
+    <p>
+        <a href="{{ path('app_fan_reservations') }}" class="btn secondary">Mes réservations</a>
+        <a href="{{ path('app_fan_teams') }}" class="btn secondary">Mes équipes suivies</a>
+    </p>
+{% endblock %}

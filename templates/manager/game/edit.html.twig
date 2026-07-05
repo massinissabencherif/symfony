@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier le match — HoopSeat{% endblock %}
+
+{% block body %}
+    <h1>Modifier {{ game.homeTeam.name }} vs {{ game.awayTeam.name }}</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit" class="btn">Enregistrer</button>
+    {{ form_end(form) }}
+{% endblock %}

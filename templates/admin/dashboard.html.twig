@@ -1,0 +1,42 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Statistiques HoopSeat{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-sm-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Clubs en attente de validation</h5>
+                    <p class="display-6">{{ pendingClubs|length }}</p>
+                    <ul>
+                        {% for club in pendingClubs %}
+                            <li>{{ club.name }} ({{ club.city }})</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Taux de remplissage moyen</h5>
+                    <p class="display-6">{{ averageFillRate|number_format(1) }}%</p>
+                    <p class="text-muted">Sur l'ensemble des matchs à venir</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Top 5 des matchs les plus réservés</h5>
+                    <ol>
+                        {% for game in topGames %}
+                            <li>{{ game.homeTeam.name }} vs {{ game.awayTeam.name }}</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

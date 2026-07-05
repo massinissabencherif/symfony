@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ game.homeTeam.name }} vs {{ game.awayTeam.name }} — HoopSeat{% endblock %}
+
+{% block body %}
+    <span class="badge muted">{{ game.competition ? game.competition.name : 'Match amical' }}</span>
+    <h1>{{ game.homeTeam.name }} vs {{ game.awayTeam.name }}</h1>
+    <p class="subtitle">{{ game.playedAt|date('d/m/Y à H:i') }}</p>
+
+    <div class="card">
+        <p class="score">{{ game|score }}</p>
+        <p><strong>Gymnase :</strong> <a href="{{ path('app_club_show', {id: game.homeTeam.club.id}) }}">{{ game.gym.name }}</a>, {{ game.gym.address }}, {{ game.gym.city }}</p>
+        {% if game.gym.lat and game.gym.lon %}
+            <p><a href="https://www.openstreetmap.org/?mlat={{ game.gym.lat }}&mlon={{ game.gym.lon }}#map=16/{{ game.gym.lat }}/{{ game.gym.lon }}" target="_blank" rel="noopener">Voir l'itinéraire sur la carte →</a></p>
+        {% endif %}
+        {% if weather %}
+            <p>🌤️ Météo prévue : {{ weather.tempMax }}°C, {{ weather.precipitationProbability }}% de risque de pluie</p>
+        {% endif %}
+        <p><strong>Places restantes :</strong> {{ game.remainingSeats }} / {{ game.gym.capacity }}</p>
+    </div>
+
+    <h2>Tarifs</h2>
+    <table>
+        <thead><tr><th>Catégorie</th><th>Prix</th></tr></thead>
+        <tbody>
+        {% for category in game.ticketCategories %}
+            <tr><td>{{ category.label }}</td><td>{{ category.price|price }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if game.remainingSeats > 0 %}
+        <p style="margin-top:1.5rem">
+            {% if is_granted('ROLE_USER') %}
+                <a href="{{ path('app_reservation_new') }}" class="btn">Réserver mes places</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn">Connectez-vous pour réserver</a>
+            {% endif %}
+        </p>
+    {% else %}
+        <p class="flash error" style="max-width:320px">Complet — plus de places disponibles pour ce match.</p>
+    {% endif %}
+
+    {% if is_granted('GAME_EDIT', game) %}
+        <p style="margin-top:1rem">
+            <a href="{{ path('app_manager_game_edit', {id: game.id}) }}" class="btn secondary">Modifier ce match</a>
+        </p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Form;
+
+use App\Entity\Game;
+use App\Entity\Reservation;
+use App\Entity\TicketCategory;
+use App\Repository\GameRepository;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
+
+/**
+ * Le choix de la catégorie de billet dépend du match sélectionné (chaque match a ses propres
+ * tarifs) : on la reconstruit dynamiquement via les Form Events plutôt qu'un choix statique.
+ */
+class ReservationType extends AbstractType
+{
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('game', EntityType::class, [
+                'class' => Game::class,
+                'choice_label' => fn (Game $game) => sprintf(
+                    '%s vs %s — %s',
+                    $game->getHomeTeam()->getName(),
+                    $game->getAwayTeam()->getName(),
+                    $game->getPlayedAt()->format('d/m/Y H:i'),
+                ),
+                'query_builder' => fn (\App\Repository\GameRepository $repo) => $repo->createQueryBuilder('g')
+                    ->where('g.playedAt > :now')
+                    ->andWhere('g.status != :cancelled')
+                    ->setParameter('now', new \DateTimeImmutable())
+                    ->setParameter('cancelled', Game::STATUS_CANCELLED)
+                    ->orderBy('g.playedAt', 'ASC'),
+            ])
+            ->add('quantity', IntegerType::class, ['attr' => ['min' => 1, 'max' => 6]]);
+
+        $formModifier = static function (FormInterface $form, ?Game $game): void {
+            $categories = $game?->getTicketCategories() ?? [];
+            $form->add('ticketCategory', EntityType::class, [
+                'class' => TicketCategory::class,
+                'choices' => $categories,
+                'choice_label' => fn (TicketCategory $category) => sprintf('%s — %s €', $category->getLabel(), $category->getPrice()),
+                'placeholder' => $game ? null : 'Choisissez d\'abord un match',
+            ]);
+        };
+
+        // Affichage initial (édition d'une réservation existante)
+        $builder->addEventListener(
+            FormEvents::PRE_SET_DATA,
+            static function (FormEvent $event) use ($formModifier): void {
+                $formModifier($event->getForm(), $event->getData()?->getGame());
+            }
+        );
+
+        // Quand l'utilisateur change de match (soumission)
+        $builder->get('game')->addEventListener(
+            FormEvents::POST_SUBMIT,
+            static function (FormEvent $event) use ($formModifier): void {
+                $formModifier($event->getForm()->getParent(), $event->getForm()->getData());
+            }
+        );
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults([
+            'data_class' => Reservation::class,
+        ]);
+    }
+}

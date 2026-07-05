@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ team.name }} — {{ team.club.name }} — HoopSeat{% endblock %}
+
+{% block body %}
+    <h1>{{ team.name }}</h1>
+    <p class="subtitle"><a href="{{ path('app_club_show', {id: team.club.id}) }}">{{ team.club.name }}</a> — {{ team.club.city }}</p>
+
+    {% if is_granted('ROLE_USER') %}
+        {% if team in app.user.followedTeams %}
+            <form method="post" action="{{ path('app_team_unfollow', {id: team.id}) }}">
+                <button type="submit" class="btn secondary">Ne plus suivre cette équipe</button>
+            </form>
+        {% else %}
+            <form method="post" action="{{ path('app_team_follow', {id: team.id}) }}">
+                <button type="submit" class="btn">Suivre cette équipe</button>
+            </form>
+        {% endif %}
+    {% endif %}
+
+    <h2>Effectif</h2>
+    <table>
+        <thead><tr><th>Numéro</th><th>Nom</th><th>Poste</th></tr></thead>
+        <tbody>
+        {% for player in team.players %}
+            <tr>
+                <td>{{ player.jerseyNumber }}</td>
+                <td>{{ player.firstName }} {{ player.lastName }}</td>
+                <td>{{ player.position }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2 style="margin-top:2rem">Prochains matchs</h2>
+    <div class="grid">
+        {% for game in team.homeGames|merge(team.awayGames) %}
+            {% if game.playedAt > date() %}
+                <div class="card">
+                    <h3 style="margin:0 0 .3rem">{{ game.homeTeam.name }} vs {{ game.awayTeam.name }}</h3>
+                    <p class="subtitle" style="margin:0">{{ game.playedAt|date('d/m/Y H:i') }}</p>
+                    <a href="{{ path('app_game_show', {id: game.id}) }}">Voir le match →</a>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endblock %}

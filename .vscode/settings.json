@@ -1,0 +1,9 @@
+{
+  "intelephense.environment.phpVersion": "8.3.0",
+  "files.associations": { "*.html.twig": "twig" },
+  "editor.formatOnSave": true,
+  "files.exclude": {
+    "**/var/cache": true,
+    "**/var/log": true
+  }
+}

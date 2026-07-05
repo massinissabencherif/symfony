@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ club.name }} — HoopSeat{% endblock %}
+
+{% block body %}
+    <h1>{{ club.name }}</h1>
+    <p class="subtitle">{{ club.city }} {% if club.validated %}<span class="badge">Club validé</span>{% else %}<span class="badge muted">En attente de validation</span>{% endif %}</p>
+
+    <h2>Équipes</h2>
+    <div class="grid">
+        {% for team in club.teams %}
+            <div class="card">
+                <h3 style="margin:0 0 .3rem">{{ team.name }}</h3>
+                <p class="subtitle" style="margin:0">{{ team.players|length }} joueurs</p>
+                <a href="{{ path('app_team_show', {id: team.id}) }}">Voir l'équipe →</a>
+            </div>
+        {% else %}
+            <p>Aucune équipe enregistrée pour ce club.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

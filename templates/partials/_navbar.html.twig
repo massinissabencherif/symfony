@@ -1,0 +1,27 @@
+<header class="navbar">
+    <div class="container">
+        <a href="{{ path('app_home') }}" class="brand">Hoop<span>Seat</span> 🏀</a>
+        <nav>
+            <a href="{{ path('app_game_index') }}">Matchs</a>
+            {% if is_granted('ROLE_USER') %}
+                <a href="{{ path('app_fan_teams') }}">Mes équipes</a>
+                <a href="{{ path('app_fan_reservations') }}">Mes réservations</a>
+                <a href="{{ path('app_fan_profile') }}">Mon compte</a>
+            {% endif %}
+            {% if is_granted('ROLE_MANAGER') %}
+                <a href="{{ path('app_manager_game_index') }}">Espace manager</a>
+            {% endif %}
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('admin') }}">Administration</a>
+            {% endif %}
+            {% if is_granted('ROLE_USER') %}
+                <form action="{{ path('app_logout') }}" method="post" style="display:inline">
+                    <button type="submit" class="btn secondary" style="padding:.3rem .8rem;font-size:.85rem;">Déconnexion</button>
+                </form>
+            {% else %}
+                <a href="{{ path('app_login') }}">Connexion</a>
+                <a href="{{ path('app_register') }}" class="btn" style="padding:.35rem .9rem;">Inscription</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>

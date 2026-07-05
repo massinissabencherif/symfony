@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "bmewburn.vscode-intelephense-client",
+    "kokororin.vscode-symfony",
+    "whatwedo.twig",
+    "neilbrayfield.php-docblocker",
+    "mikestead.dotenv",
+    "ms-azuretools.vscode-docker",
+    "eamodio.gitlens",
+    "jebbs.plantuml"
+  ]
+}

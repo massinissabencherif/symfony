@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: sans-serif; color: #1b1b1f;">
+    <h1>Votre billet HoopSeat 🎟️</h1>
+    <p>Bonjour {{ reservation.fan.firstName }},</p>
+    <p>Votre réservation pour <strong>{{ reservation.game.homeTeam.name }} vs {{ reservation.game.awayTeam.name }}</strong> est confirmée.</p>
+    <table cellpadding="6" style="border-collapse: collapse; border: 1px solid #ddd;">
+        <tr><td><strong>Référence</strong></td><td>{{ reservation.reference }}</td></tr>
+        <tr><td><strong>Date</strong></td><td>{{ reservation.game.playedAt|date('d/m/Y à H:i') }}</td></tr>
+        <tr><td><strong>Lieu</strong></td><td>{{ reservation.game.gym.name }}, {{ reservation.game.gym.address }}, {{ reservation.game.gym.city }}</td></tr>
+        <tr><td><strong>Catégorie</strong></td><td>{{ reservation.ticketCategory.label }}</td></tr>
+        <tr><td><strong>Quantité</strong></td><td>{{ reservation.quantity }}</td></tr>
+        <tr><td><strong>Total</strong></td><td>{{ reservation.totalPrice|number_format(2, ',', ' ') }} €</td></tr>
+    </table>
+    <p>Présentez cette référence à l'entrée du gymnase. Bon match !</p>
+</body>
+</html>

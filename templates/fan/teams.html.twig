@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes équipes suivies — HoopSeat{% endblock %}
+
+{% block body %}
+    <h1>Mes équipes suivies</h1>
+
+    <div class="grid">
+        {% for team in teams %}
+            <div class="card">
+                <h3 style="margin:0 0 .3rem">{{ team.name }}</h3>
+                <p class="subtitle" style="margin:0">{{ team.club.name }}</p>
+                <a href="{{ path('app_team_show', {id: team.id}) }}">Voir l'équipe →</a>
+            </div>
+        {% else %}
+            <p>Vous ne suivez encore aucune équipe. <a href="{{ path('app_game_index') }}">Découvrez les matchs →</a></p>
+        {% endfor %}
+    </div>
+{% endblock %}

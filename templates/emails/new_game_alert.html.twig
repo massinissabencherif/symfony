@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: sans-serif; color: #1b1b1f;">
+    <h1>Nouveau match annoncé !</h1>
+    <p>Bonjour {{ fan.firstName }},</p>
+    <p>Une équipe que vous suivez joue prochainement : <strong>{{ game.homeTeam.name }} vs {{ game.awayTeam.name }}</strong>, le {{ game.playedAt|date('d/m/Y à H:i') }} à {{ game.gym.city }}.</p>
+    <p><a href="{{ absolute_url(path('app_game_show', {id: game.id})) }}">Réserver ma place</a></p>
+</body>
+</html>

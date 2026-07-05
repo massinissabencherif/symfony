@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion — HoopSeat{% endblock %}
+
+{% block body %}
+    <h1>Connexion</h1>
+
+    {% if error %}
+        <div class="flash error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+
+    <form method="post" style="max-width:360px">
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" value="{{ last_username }}" name="email" id="email" autocomplete="email" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">Mot de passe</label>
+            <input type="password" name="password" id="password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button class="btn" type="submit">Se connecter</button>
+    </form>
+
+    <p class="subtitle" style="margin-top:1rem">Pas encore de compte ? <a href="{{ path('app_register') }}">Inscrivez-vous</a></p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle réservation — HoopSeat{% endblock %}
+
+{% block body %}
+    <h1>Réserver des places</h1>
+
+    {{ form_start(form) }}
+        <div class="field">{{ form_label(form.game) }}{{ form_widget(form.game) }}{{ form_errors(form.game) }}</div>
+        <div class="field">{{ form_label(form.ticketCategory) }}{{ form_widget(form.ticketCategory) }}{{ form_errors(form.ticketCategory) }}</div>
+        <div class="field">{{ form_label(form.quantity) }}{{ form_widget(form.quantity) }}{{ form_errors(form.quantity) }}</div>
+        <button type="submit" class="btn">Confirmer la réservation</button>
+    {{ form_end(form) }}
+{% endblock %}

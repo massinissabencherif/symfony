@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}HoopSeat — Réservez vos places pour le basket amateur{% endblock %}
+
+{% block body %}
+    <h1>Le basket amateur mérite ses supporters 🏀</h1>
+    <p class="subtitle">Suivez vos équipes, réservez vos places, vivez le match dans votre gymnase local.</p>
+
+    <h2>Prochains matchs</h2>
+    <div class="grid">
+        {% for game in upcomingGames %}
+            <div class="card">
+                <span class="badge muted">{{ game.competition ? game.competition.name : 'Match amical' }}</span>
+                <h3 style="margin:.5rem 0 .2rem">{{ game.homeTeam.name }} vs {{ game.awayTeam.name }}</h3>
+                <p class="subtitle" style="margin:.2rem 0">{{ game.playedAt|date('d/m/Y à H:i') }} — {{ game.gym.city }}</p>
+                <p>{{ game.remainingSeats }} places restantes</p>
+                <a href="{{ path('app_game_show', {id: game.id}) }}" class="btn">Voir le match</a>
+            </div>
+        {% else %}
+            <p>Aucun match à venir pour le moment.</p>
+        {% endfor %}
+    </div>
+
+    <p style="margin-top:1.5rem"><a href="{{ path('app_game_index') }}" class="btn secondary">Voir tous les matchs →</a></p>
+{% endblock %}
