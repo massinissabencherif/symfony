@@ -28,7 +28,9 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          # composer.lock verrouille des paquets (doctrine-bundle 3.2, phpunit 13.2...)
+          # qui exigent PHP >= 8.4 : garder cette version alignée avec l'environnement local.
+          php-version: '8.4'
           extensions: pdo_pgsql, intl
           coverage: none
 

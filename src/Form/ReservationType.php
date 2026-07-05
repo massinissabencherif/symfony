@@ -38,8 +38,16 @@ class ReservationType extends AbstractType
                     ->setParameter('now', new \DateTimeImmutable())
                     ->setParameter('cancelled', Game::STATUS_CANCELLED)
                     ->orderBy('g.playedAt', 'ASC'),
+                // form.submit() (et non requestSubmit()) pour ignorer la validation HTML5 native :
+                // les autres champs (catégorie, quantité) ne sont pas encore renseignés à ce stade.
+                'attr' => ['onchange' => 'this.form.submit()'],
             ])
-            ->add('quantity', IntegerType::class, ['attr' => ['min' => 1, 'max' => 6]]);
+            ->add('quantity', IntegerType::class, [
+                // Évite un TypeError sur Reservation::setQuantity(int) quand le formulaire est
+                // soumis sans quantité (cas du rechargement automatique au changement de match).
+                'empty_data' => '1',
+                'attr' => ['min' => 1, 'max' => 6],
+            ]);
 
         $formModifier = static function (FormInterface $form, ?Game $game): void {
             $categories = $game?->getTicketCategories() ?? [];

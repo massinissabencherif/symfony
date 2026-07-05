@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ReservationRepository::class)]
 class Reservation
@@ -26,13 +27,16 @@ class Reservation
 
     #[ORM\ManyToOne(inversedBy: 'reservations')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Merci de choisir un match.')]
     private ?Game $game = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Merci de choisir une catégorie de billet.')]
     private ?TicketCategory $ticketCategory = null;
 
     #[ORM\Column]
+    #[Assert\Range(min: 1, max: 6, notInRangeMessage: 'La quantité doit être comprise entre {{ min }} et {{ max }}.')]
     private int $quantity = 1;
 
     #[ORM\Column(length: 20)]
