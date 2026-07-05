@@ -7,6 +7,7 @@ use App\Repository\CompetitionRepository;
 use App\Repository\GameRepository;
 use App\Repository\TeamRepository;
 use App\Service\GeocodingService;
+use App\Service\SeatAvailabilityPublisher;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -59,6 +60,7 @@ class GameController extends AbstractController
         return $this->render('game/show.html.twig', [
             'game' => $game,
             'weather' => $weather,
+            'mercureTopic' => SeatAvailabilityPublisher::topicFor($game),
         ]);
     }
 }

@@ -7,6 +7,7 @@ use App\Entity\Reservation;
 use App\Form\ReservationType;
 use App\Repository\GameRepository;
 use App\Service\MailService;
+use App\Service\SeatAvailabilityPublisher;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,8 +20,13 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class ReservationController extends AbstractController
 {
     #[Route('/nouvelle', name: 'app_reservation_new')]
-    public function new(Request $request, EntityManagerInterface $entityManager, MailService $mailService, GameRepository $gameRepository): Response
-    {
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        MailService $mailService,
+        GameRepository $gameRepository,
+        SeatAvailabilityPublisher $seatAvailabilityPublisher,
+    ): Response {
         $reservation = new Reservation();
 
         // Pré-sélectionne le match quand on arrive depuis "Réserver mes places" sur la page
@@ -54,6 +60,7 @@ class ReservationController extends AbstractController
             $entityManager->flush();
 
             $mailService->sendTicketEmail($reservation);
+            $seatAvailabilityPublisher->publish($game);
 
             $this->addFlash('success', sprintf('Réservation confirmée ! Référence : %s. Billet envoyé par email.', $reservation->getReference()));
 
@@ -66,12 +73,17 @@ class ReservationController extends AbstractController
     }
 
     #[Route('/{id}/annuler', name: 'app_reservation_cancel', methods: ['POST'])]
-    public function cancel(Reservation $reservation, EntityManagerInterface $entityManager): Response
-    {
+    public function cancel(
+        Reservation $reservation,
+        EntityManagerInterface $entityManager,
+        SeatAvailabilityPublisher $seatAvailabilityPublisher,
+    ): Response {
         $this->denyAccessUnlessGranted('RESERVATION_CANCEL', $reservation);
 
         $reservation->setStatus(Reservation::STATUS_CANCELLED);
         $entityManager->flush();
+
+        $seatAvailabilityPublisher->publish($reservation->getGame());
 
         $this->addFlash('success', 'Votre réservation a bien été annulée.');
 

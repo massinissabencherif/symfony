@@ -20,7 +20,11 @@
         {% if weather %}
             <p>🌤️ Météo prévue : {{ weather.tempMax }}°C, {{ weather.precipitationProbability }}% de risque de pluie</p>
         {% endif %}
-        <p><strong>Places restantes :</strong> {{ game.remainingSeats }} / {{ game.gym.capacity }}</p>
+        <p>
+            <strong>Places restantes :</strong>
+            <span id="remaining-seats">{{ game.remainingSeats }}</span> / {{ game.gym.capacity }}
+            <span class="badge muted" style="font-size:.7rem">🔴 mis à jour en direct</span>
+        </p>
     </div>
 
     <h2>Tarifs</h2>
@@ -50,4 +54,18 @@
             <a href="{{ path('app_manager_game_edit', {id: game.id}) }}" class="btn secondary">Modifier ce match</a>
         </p>
     {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Compteur de places restantes en temps réel (Mercure) : se met à jour dès qu'une
+        // réservation est créée ou annulée par n'importe quel visiteur, sans recharger la page.
+        document.addEventListener('DOMContentLoaded', () => {
+            new EventSource("{{ mercure(mercureTopic)|escape('js') }}").onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                document.getElementById('remaining-seats').textContent = data.remainingSeats;
+            };
+        });
+    </script>
 {% endblock %}

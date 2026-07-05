@@ -21,6 +21,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class ReservationType extends AbstractType
 {
+    public function __construct(private GameRepository $gameRepository)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -59,7 +63,7 @@ class ReservationType extends AbstractType
             ]);
         };
 
-        // Affichage initial (édition d'une réservation existante)
+        // Affichage initial (édition d'une réservation existante, ou pré-sélection depuis le contrôleur)
         $builder->addEventListener(
             FormEvents::PRE_SET_DATA,
             static function (FormEvent $event) use ($formModifier): void {
@@ -67,11 +71,19 @@ class ReservationType extends AbstractType
             }
         );
 
-        // Quand l'utilisateur change de match (soumission)
-        $builder->get('game')->addEventListener(
-            FormEvents::POST_SUBMIT,
-            static function (FormEvent $event) use ($formModifier): void {
-                $formModifier($event->getForm()->getParent(), $event->getForm()->getData());
+        // Quand l'utilisateur soumet le formulaire (dont le rechargement automatique au
+        // changement de match) : à ce stade $event->getData() est le tableau brut soumis
+        // (les ids), pas encore l'entité Reservation — il faut recharger le Game nous-mêmes.
+        $builder->addEventListener(
+            FormEvents::PRE_SUBMIT,
+            function (FormEvent $event) use ($formModifier): void {
+                $data = $event->getData();
+                $gameId = is_array($data) ? ($data['game'] ?? null) : null;
+                $game = (null !== $gameId && ctype_digit((string) $gameId))
+                    ? $this->gameRepository->find((int) $gameId)
+                    : null;
+
+                $formModifier($event->getForm(), $game);
             }
         );
     }
