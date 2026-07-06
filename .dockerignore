@@ -1,0 +1,16 @@
+.git
+.github
+docs
+var
+vendor
+node_modules
+.env.local
+.env.*.local
+.env.dev
+.env.test
+compose.yaml
+compose.override.yaml
+docker-compose.prod.yaml
+tests
+phpunit.dist.xml
+phpstan.dist.neon
